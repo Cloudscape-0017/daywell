@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "file": "application.bin",
+  "iterations": 600000,
+  "salt": "RPfJK+vsG/vfCDgp271jFg==",
+  "iv": "inPRFnYGeTyrzCYl",
+  "revision": "0cb0a68737ed688f7ed798b3a63410efdcd0cdc1c091d61d1708950cc2a30319"
+}
