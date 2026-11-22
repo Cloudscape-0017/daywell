@@ -19,7 +19,7 @@
     const app=JSON.parse(new TextDecoder().decode(plaintext));if(app.version!==1||typeof app.html!=='string'||typeof app.js!=='string')throw new Error('Payload');
     const doc=new DOMParser().parseFromString(app.html,'text/html');
     doc.querySelectorAll('script,link,meta[http-equiv="Content-Security-Policy"]').forEach(el=>el.remove());
-    const policy=doc.createElement('meta');policy.httpEquiv='Content-Security-Policy';policy.content="default-src 'none';script-src blob:;style-src blob: 'unsafe-inline';img-src blob: data:;connect-src 'none';object-src 'none';base-uri 'none';form-action 'none'";doc.head.prepend(policy);
+    const policy=doc.createElement('meta');policy.httpEquiv='Content-Security-Policy';policy.content="default-src 'none';script-src blob:;style-src blob: 'unsafe-inline';img-src blob: data:;connect-src https://api.github.com;object-src 'none';base-uri 'none';form-action 'none'";doc.head.prepend(policy);
     const css=doc.createElement('link');css.rel='stylesheet';css.href=blob(app.css,'text/css');doc.head.append(css);
     const icon=doc.createElement('link');icon.rel='icon';icon.href=blob(app.icon,'image/svg+xml');doc.head.append(icon);
     const script=doc.createElement('script');script.src=blob(`(()=>{${app.js}\n})();`,'text/javascript');doc.body.append(script);
