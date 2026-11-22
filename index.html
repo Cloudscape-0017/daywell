@@ -1,1 +1,33 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f8f4"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>日常有序 · 访问密码</title><link rel="icon" href="./assets/icon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./assets/access.css"></head><body><main id="access-gate"><div class="welcome"><img src="./assets/icon.svg" width="54" height="54" alt=""><h1>欢迎回到自己的日常。</h1><p>安静地记下，认真地生活。</p><form id="access-form"><label for="access-password">网站访问密码</label><input id="access-password" name="password" type="password" autocomplete="current-password" required autofocus><label class="remember"><input id="remember" type="checkbox" checked>记住这台设备</label><p id="access-error" role="alert" aria-live="polite"></p><button id="unlock" type="submit">打开我的日常</button></form><small>记录在你的浏览器内加密保存</small></div></main><iframe id="application" title="日常有序" hidden></iframe><script src="./assets/access.js" defer></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f5">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob: 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>日常有序 · 访问密码</title>
+  <link rel="icon" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./assets/access.css">
+</head>
+<body>
+  <main id="access-gate">
+    <section class="welcome">
+      <img src="./assets/icon.svg" width="42" height="42" alt="">
+      <h1>日常有序</h1>
+      <form id="access-form">
+        <label for="access-password">网站访问密码</label>
+        <input id="access-password" name="password" type="password" autocomplete="current-password" required autofocus>
+        <label class="remember"><input id="remember" type="checkbox" checked>记住这台设备</label>
+        <p id="access-error" role="alert" aria-live="polite"></p>
+        <button id="unlock" type="submit">解锁</button>
+      </form>
+      <p class="privacy-note">记录加密保存在当前浏览器</p>
+    </section>
+  </main>
+  <iframe id="application" title="日常有序" hidden></iframe>
+  <script src="./assets/access.js" defer></script>
+</body>
+</html>

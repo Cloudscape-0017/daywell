@@ -32,13 +32,19 @@
       const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(field.value),'PBKDF2',false,['deriveKey']);
       const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(config.salt),iterations:config.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
       await open(key);
-      if(document.querySelector('#remember').checked){try{await remembered('readwrite',s=>s.put({key,revision:config.revision},'application'));}catch{/* The unlocked app remains usable if remembering is unavailable. */}}
+      if(document.querySelector('#remember').checked){try{await remembered('readwrite',s=>s.put({key},'application'));}catch{/* The unlocked app remains usable if remembering is unavailable. */}}
       else await remembered('readwrite',s=>s.delete('application'));
       status.textContent='';
     }catch(error){status.textContent=error.name==='OperationError'?'密码不正确，请重新输入。':'暂时无法打开，请检查网络或浏览器存储权限。';field.focus();}
     finally{button.disabled=false;}
   });
-  async function restore(){try{await getConfig();const entry=await remembered('readonly',s=>s.get('application'));if(entry?.revision===config.revision)await open(entry.key);}catch{status.textContent='请输入访问密码，重新打开日常。';}}
+  async function restore(){
+    try{
+      await getConfig();
+      const entry=await remembered('readonly',s=>s.get('application'));
+      if(entry?.key)await open(entry.key);
+    }catch{status.textContent='请输入网站访问密码。';}
+  }
   restore();
   addEventListener('pagehide',()=>urls.forEach(URL.revokeObjectURL));
 })();
