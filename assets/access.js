@@ -35,7 +35,7 @@
       if(document.querySelector('#remember').checked){try{await remembered('readwrite',s=>s.put({key},'application'));}catch{/* The unlocked app remains usable if remembering is unavailable. */}}
       else await remembered('readwrite',s=>s.delete('application'));
       status.textContent='';
-    }catch(error){status.textContent=error.name==='OperationError'?'密码不正确，请重新输入。':'暂时无法打开，请检查网络或浏览器存储权限。';field.focus();}
+    }catch(error){status.textContent=error.name==='OperationError'?'网站访问密码不正确，请重新输入。':'暂时无法打开，请检查网络或浏览器存储权限。';field.focus();}
     finally{button.disabled=false;}
   });
   async function restore(){
