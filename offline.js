@@ -1,6 +1,6 @@
 const scope=new URL(self.registration.scope);
 const cachePrefix='daywell-access:'+scope.pathname+':';
-const cacheName=cachePrefix+'f7c02661bfdcf3d0181c30e0b9dee4d9f528b08a11dd4533d2a873eaf340786e';
+const cacheName=cachePrefix+'1c8b4302f58cf0622fc4183f2c16fb5040837c278393fbc99d0caf718e155634';
 const paths=['./','index.html','assets/access.js','assets/access.css','assets/icon.svg','manifest.webmanifest'];
 const files=paths.map(path=>new URL(path,scope));
 const allowed=new Set(files.map(url=>url.pathname));
