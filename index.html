@@ -9,6 +9,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'self'; style-src 'self' blob: 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>日常有序 · 访问密码</title>
   <link rel="icon" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./assets/access.css">
 </head>
@@ -17,6 +18,7 @@
     <section class="welcome">
       <img src="./assets/icon.svg" width="42" height="42" alt="">
       <h1>日常有序</h1>
+      <p id="access-loading" class="loading-note" role="status" hidden>正在打开…</p>
       <form id="access-form">
         <label for="access-password">网站访问密码</label>
         <input id="access-password" name="password" type="password" autocomplete="current-password" required autofocus>

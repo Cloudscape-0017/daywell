@@ -1,20 +1,26 @@
 (()=>{
   'use strict';
-  const gate=document.querySelector('#access-gate'),frame=document.querySelector('#application'),form=document.querySelector('#access-form'),field=document.querySelector('#access-password'),button=document.querySelector('#unlock'),status=document.querySelector('#access-error');
+  const gate=document.querySelector('#access-gate'),frame=document.querySelector('#application'),form=document.querySelector('#access-form'),field=document.querySelector('#access-password'),button=document.querySelector('#unlock'),status=document.querySelector('#access-error'),loading=document.querySelector('#access-loading');
   const root=new URL('./',location.href),urls=[];
+  let opening=false;
   const bytes=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
   function blob(content,type){const url=URL.createObjectURL(new Blob([content],{type}));urls.push(url);return url;}
+  function fetchWithTimeout(url,options,ms=5000){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),ms);
+    return fetch(url,{...options,signal:controller.signal}).finally(()=>clearTimeout(timer));
+  }
   async function remembered(mode,fn){
     const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('daywell-access',1);r.onupgradeneeded=()=>r.result.createObjectStore('keys');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
     try{return await new Promise((resolve,reject)=>{const tx=db.transaction('keys',mode),r=fn(tx.objectStore('keys'));tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}
   }
   async function loadRelease(){
     try{
-      const response=await fetch(new URL('release.json',root),{cache:'no-store'});
+      const response=await fetchWithTimeout(new URL('release.json',root),{cache:'no-store'},5000);
       if(!response.ok)throw new Error('Network');
       const config=await response.json();
       if(config.version!==1||config.file!=='application.bin'||config.iterations!==600000)throw new Error('Configuration');
-      const pack=await fetch(new URL(config.file,root),{cache:'no-store'});
+      const pack=await fetchWithTimeout(new URL(config.file,root),{cache:'no-store'},8000);
       if(!pack.ok)throw new Error('Network');
       const ciphertext=await pack.arrayBuffer();
       const digest=await crypto.subtle.digest('SHA-256',ciphertext);
@@ -43,7 +49,9 @@
     frame.srcdoc='<!doctype html>\n'+doc.documentElement.outerHTML;frame.hidden=false;gate.hidden=true;field.value='';document.title='日常有序 · Daywell';
   }
   form.addEventListener('submit',async event=>{
-    event.preventDefault();button.disabled=true;status.textContent='正在解锁…';
+    event.preventDefault();
+    if(opening)return;
+    opening=true;button.disabled=true;status.textContent='正在解锁…';
     try{
       const release=await loadRelease();
       const config=release.config;
@@ -51,16 +59,26 @@
       const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(config.salt),iterations:config.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
       await open(key,release);
       if(document.querySelector('#remember').checked){try{await remembered('readwrite',s=>s.put({key},'application'));}catch{/* The unlocked app remains usable if remembering is unavailable. */}}
-      else await remembered('readwrite',s=>s.delete('application'));
+      else{try{await remembered('readwrite',s=>s.delete('application'));}catch{/* Ignore storage cleanup failure when unremembered. */}}
       status.textContent='';
-    }catch(error){status.textContent=error.name==='OperationError'?'网站访问密码不正确，请重新输入。':'暂时无法打开，请检查网络或浏览器存储权限。';field.focus();}
+    }catch(error){opening=false;status.textContent=error.name==='OperationError'?'网站访问密码不正确，请重新输入。':'暂时无法打开，请检查网络或浏览器存储权限。';field.focus();}
     finally{button.disabled=false;}
   });
   async function restore(){
     try{
       const entry=await remembered('readonly',s=>s.get('application'));
-      if(entry?.key)await open(entry.key,await loadRelease());
-    }catch{status.textContent='请输入网站访问密码。';}
+      if(!entry?.key)return;
+      opening=true;
+      form.hidden=true;
+      if(loading)loading.hidden=false;
+      await open(entry.key,await loadRelease());
+    }catch{
+      opening=false;
+      form.hidden=false;
+      if(loading)loading.hidden=true;
+      status.textContent='请输入网站访问密码。';
+      field.focus();
+    }
   }
   if('serviceWorker'in navigator)navigator.serviceWorker.register(new URL('offline.js',root)).catch(()=>{});
   restore();
